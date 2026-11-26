@@ -2,10 +2,7 @@
 
 import { db } from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
-import { GoogleGenerativeAI } from "@google/generative-ai";
-
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+import { generateText, userInput } from "@/lib/ai";
 
 export async function generateCoverLetter(data) {
   const { userId } = await auth();
@@ -18,18 +15,17 @@ export async function generateCoverLetter(data) {
   if (!user) throw new Error("User not found");
 
   const prompt = `
-    Write a professional cover letter for a ${data.jobTitle} position at ${
-    data.companyName
-  }.
+    Write a professional cover letter for this role:
+    ${userInput(`Job title: ${data.jobTitle}\nCompany: ${data.companyName}`)}
     
     About the candidate:
     - Industry: ${user.industry}
-    - Years of Experience: ${user.experience}
-    - Skills: ${user.skills?.join(", ")}
-    - Professional Background: ${user.bio}
-    
+    - Years of Experience: ${user.experience ?? "not given"}
+    - Skills: ${user.skills?.join(", ") || "not given"}
+    - Professional Background: ${userInput(user.bio || "not given")}
+
     Job Description:
-    ${data.jobDescription}
+    ${userInput(data.jobDescription)}
     
     Requirements:
     1. Use a professional, enthusiastic tone
@@ -37,15 +33,14 @@ export async function generateCoverLetter(data) {
     3. Show understanding of the company's needs
     4. Keep it concise (max 400 words)
     5. Use proper business letter formatting in markdown
-    6. Include specific examples of achievements
+    6. Use only achievements supported by the background above; never invent employers, numbers or degrees
     7. Relate candidate's background to job requirements
     
-    Format the letter in markdown.
+    Format the letter in markdown. Reply with the letter only.
   `;
 
   try {
-    const result = await model.generateContent(prompt);
-    const content = result.response.text().trim();
+    const content = await generateText(prompt);
 
     const coverLetter = await db.coverLetter.create({
       data: {

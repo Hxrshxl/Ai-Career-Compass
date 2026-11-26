@@ -2,11 +2,8 @@
 
 import { db } from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { generateText, userInput } from "@/lib/ai";
 import { revalidatePath } from "next/cache";
-
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
 export async function saveResume(content) {
   const { userId } = await auth();
@@ -73,11 +70,12 @@ export async function improveWithAI({ current, type }) {
   const prompt = `
     As an expert resume writer, improve the following ${type} description for a ${user.industry} professional.
     Make it more impactful, quantifiable, and aligned with industry standards.
-    Current content: "${current}"
+    Current content:
+    ${userInput(current)}
 
     Requirements:
     1. Use action verbs
-    2. Include metrics and results where possible
+    2. Keep any numbers the user gave; where a metric would help but is missing, write a placeholder like [X%] instead of inventing one
     3. Highlight relevant technical skills
     4. Keep it concise but detailed
     5. Focus on achievements over responsibilities
@@ -87,10 +85,7 @@ export async function improveWithAI({ current, type }) {
   `;
 
   try {
-    const result = await model.generateContent(prompt);
-    const response = result.response;
-    const improvedContent = response.text().trim();
-    return improvedContent;
+    return await generateText(prompt, { effort: "low", maxTokens: 4000 });
   } catch (error) {
     console.error("Error improving content:", error);
     throw new Error("Failed to improve content");

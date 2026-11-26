@@ -2,10 +2,21 @@
 
 import { db } from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { z } from "zod/v4"; // the SDK helper needs Zod 4 schemas
+import { generateObject, generateText, userInput } from "@/lib/ai";
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+const QuizSchema = z.object({
+  questions: z
+    .array(
+      z.object({
+        question: z.string(),
+        options: z.array(z.string()).describe("Exactly 4 answer options"),
+        correctAnswer: z.string().describe("Must be exactly one of the options"),
+        explanation: z.string(),
+      }),
+    )
+    .describe("Exactly 10 questions"),
+});
 
 export async function generateQuiz() {
   const { userId } = await auth();
@@ -21,36 +32,16 @@ export async function generateQuiz() {
 
   if (!user) throw new Error("User not found");
 
-  const prompt = `
-    Generate 10 technical interview questions for a ${
-      user.industry
-    } professional${
-    user.skills?.length ? ` with expertise in ${user.skills.join(", ")}` : ""
-  }.
-    
-    Each question should be multiple choice with 4 options.
-    
-    Return the response in this JSON format only, no additional text:
-    {
-      "questions": [
-        {
-          "question": "string",
-          "options": ["string", "string", "string", "string"],
-          "correctAnswer": "string",
-          "explanation": "string"
-        }
-      ]
-    }
-  `;
+  const prompt = `Generate 10 multiple-choice technical interview questions for a professional in this industry: ${userInput(
+    user.industry,
+  )}${user.skills?.length ? `\nTheir skills: ${userInput(user.skills.join(", "))}` : ""}
+Each question has exactly 4 options, and correctAnswer must be copied exactly from the options.
+Mix difficulty from fundamentals to senior level, and explain each answer in one or two sentences.`;
 
   try {
-    const result = await model.generateContent(prompt);
-    const response = result.response;
-    const text = response.text();
-    const cleanedText = text.replace(/```(?:json)?\n?/g, "").trim();
-    const quiz = JSON.parse(cleanedText);
-
-    return quiz.questions;
+    const quiz = await generateObject(prompt, QuizSchema);
+    // Drop any question whose answer isn't one of its options.
+    return quiz.questions.filter((q) => q.options.length === 4 && q.options.includes(q.correctAnswer));
   } catch (error) {
     console.error("Error generating quiz:", error);
     throw new Error("Failed to generate quiz questions");
@@ -84,14 +75,14 @@ export async function saveQuizResult(questions, answers, score) {
     const wrongQuestionsText = wrongAnswers
       .map(
         (q) =>
-          `Question: "${q.question}"\nCorrect Answer: "${q.answer}"\nUser Answer: "${q.userAnswer}"`
+          `Question: ${q.question}\nCorrect answer: ${q.answer}\nUser's answer: ${q.userAnswer}`
       )
       .join("\n\n");
 
     const improvementPrompt = `
-      The user got the following ${user.industry} technical interview questions wrong:
+      The user got these technical interview questions wrong (industry: ${user.industry}):
 
-      ${wrongQuestionsText}
+      ${userInput(wrongQuestionsText)}
 
       Based on these mistakes, provide a concise, specific improvement tip.
       Focus on the knowledge gaps revealed by these wrong answers.
@@ -100,10 +91,7 @@ export async function saveQuizResult(questions, answers, score) {
     `;
 
     try {
-      const tipResult = await model.generateContent(improvementPrompt);
-
-      improvementTip = tipResult.response.text().trim();
-      console.log(improvementTip);
+      improvementTip = await generateText(improvementPrompt, { effort: "low", maxTokens: 4000 });
     } catch (error) {
       console.error("Error generating improvement tip:", error);
       // Continue without improvement tip if generation fails

@@ -3,7 +3,7 @@
 import { db } from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
-import { generateAIInsights } from "./dashboard";
+import { generateIndustryInsights } from "@/lib/ai";
 
 export async function updateUser(data) {
   const { userId } = await auth();
@@ -28,7 +28,7 @@ export async function updateUser(data) {
 
         // If industry doesn't exist, create it with default values
         if (!industryInsight) {
-          const insights = await generateAIInsights(data.industry);
+          const insights = await generateIndustryInsights(data.industry);
 
           industryInsight = await db.industryInsight.create({
             data: {
