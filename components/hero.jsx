@@ -39,36 +39,31 @@ const features = [
   },
 ]
 
-const testimonials = [
+// Example inputs and outputs for each tool (illustrative, not user reviews).
+const examples = [
   {
     quote:
-      "This AI Career Compass transformed the way I approached my job search. The personalized guidance helped me land my dream role in tech!",
-    name: "Sarah Johnson",
-    title: "Software Engineer at Google",
+      "Before: \u201cworked on backend APIs\u201d. After: \u201cDesigned and shipped REST APIs in Node.js and PostgreSQL, owning the auth and billing endpoints end to end.\u201d",
+    name: "Resume helper",
+    title: "Rewrites a bullet with action verbs and keywords",
   },
   {
     quote:
-      "The AI-driven resume and interview tips gave me the confidence to apply for roles I never thought I'd qualify for. Now, I'm a Data Scientist at Microsoft!",
-    name: "James Patel",
-    title: "Data Scientist at Microsoft",
+      "Paste a job description and get a tailored cover letter that uses only the experience in your profile. No invented employers or numbers.",
+    name: "Cover letter writer",
+    title: "Tailored to each job, saved for later",
   },
   {
     quote:
-      "I was stuck in my career, but the AI Career Compass provided me with a structured roadmap to upskill and switch from marketing to UX design.",
-    name: "Emily Carter",
-    title: "UX Designer at Adobe",
+      "10 multiple-choice questions for your industry and skills, with an explanation for every answer and a tip on what to study next.",
+    name: "Mock interview",
+    title: "Tracks your scores over time",
   },
   {
     quote:
-      "The mock interviews and AI feedback were game-changers. I secured a top-tier internship and feel prepared for my career ahead.",
-    name: "Rahul Verma",
-    title: "Intern at Amazon",
-  },
-  {
-    quote:
-      "AI Career Compass is like having a personal mentor available 24/7. The job recommendations and skill-building advice are spot on!",
-    name: "Sophia Lee",
-    title: "AI Researcher at OpenAI",
+      "Salary ranges for common roles, demand level, growth rate, top skills and trends for your industry, refreshed every week.",
+    name: "Industry insights",
+    title: "Your dashboard, updated weekly",
   },
 ]
 
@@ -184,14 +179,14 @@ const HeroSection = () => {
 </div>
 
 
-        {/* Testimonials */}
+        {/* What each tool does */}
       <div className="py-16 sm:py-24 bg-white dark:bg-black dark:bg-grid-white/[0.05] ">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <WordRotate
             className="text-4xl sm:text-5xl md:text-6xl font-bold text-black dark:text-white text-center mb-12"
-            words={["Testimonials", "Testimonials"]}
+            words={["See it in action", "What it does"]}
           />
-          <InfiniteMovingCards items={testimonials} direction="right" speed="slow" />
+          <InfiniteMovingCards items={examples} direction="right" speed="slow" />
         </div>
       </div>
 
