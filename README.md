@@ -1,63 +1,68 @@
-# 🚀 AI Career Compass – Your AI-Powered Career Coach 🎯  
+# AI Career Compass
 
-![Banner](/public/Banner.png)  
+![Banner](/public/Banner.png)
 
-AI Career Compass is an **AI-driven career coach** designed to take your **job application process to the next level**. From **industry insights** to **AI-powered resume building, interview preparation, and personalized career guidance**, this full-stack application has everything you need to **land your dream job**.  
+AI Career Compass is a career coach for job seekers. You tell it your industry and skills, and it helps with the rest of the job hunt: it shows what your industry looks like right now, improves your resume, writes cover letters for specific roles, and quizzes you with mock interview questions.
 
----
+## Features
 
-## 🌟 Features  
-✅ **Interactive Dashboard** – Stay ahead with **real-time industry insights, in-demand skills, and salary trends** 📊  
-✅ **AI Resume Builder** – Generate **ATS-optimized** resumes with AI-powered suggestions ✍️  
-✅ **Mock Interview Preparation** – Role-specific questions with **performance tracking & AI improvement tips** 🎤  
-✅ **Intelligent Cover Letter Generator** – AI analyzes job descriptions to create **tailored cover letters** 📄  
-✅ **Seamless User Experience** – Fully **responsive UI** with smooth animations for a **modern SaaS experience**  
+- **Industry insights dashboard**: salary ranges by role, growth rate, demand level, top skills and key trends for your industry. The insights refresh every week in the background.
+- **Resume builder**: write your resume in sections, preview it as Markdown and export it to PDF. "Improve with AI" rewrites a section to read better. It keeps the numbers you gave and puts placeholders like `[X%]` where a metric would help, so it never invents results.
+- **Cover letter generator**: paste a job description and get a letter written for that role from your profile.
+- **Mock interviews**: 10 multiple-choice questions for your industry and skills, with explanations. You get a score history chart and a short tip on what to work on next.
 
----
+## Tech stack
 
-## 🛠 Tech Stack  
-🔹 **Frontend:** Next.js, React, TailwindCSS, ShadCN UI  
-🔹 **Backend:** Node.js, Express.js  
-🔹 **Database:** PostgreSQL, Prisma ORM  
-🔹 **AI Integration:** Gemini API for **content generation**  
-🔹 **Data Visualization:** Recharts for performance tracking  
-🔹 **Authentication:** NextAuth.js (Google & email login)  
-🔹 **Form Handling:** React Hook Form + Zod Validation  
-🔹 **Background Jobs:** Cron jobs for **weekly industry insights updates**  
+| Area | Tools |
+| --- | --- |
+| App | Next.js 15 (App Router, server actions), React 19 |
+| UI | Tailwind CSS, shadcn/ui, Recharts |
+| Auth | Clerk |
+| Database | PostgreSQL with Prisma |
+| AI | Claude through the Anthropic SDK, with structured outputs validated by Zod |
+| Background jobs | Inngest: a weekly job refreshes industry insights |
+| Forms | React Hook Form + Zod |
 
----
+All AI calls go through `lib/ai.js`. The default model is `claude-opus-5-5`; set `ANTHROPIC_MODEL` to change it. Requests turn on server-side fallbacks, so a request the model declines can be retried on a fallback model.
 
-## 📸 Screenshots  
-🔹 Landing Page with **smooth scroll animations**  
-🔹 AI-Powered Resume Builder with **real-time suggestions**  
-🔹 AI Cover Letter Generator analyzing **job descriptions**  
-🔹 Interactive Dashboard with **weekly updated industry insights**  
-🔹 Mock Interview feature with **AI-generated improvement tips**  
+## Running locally
 
----
-
-## 📌 Installation  
-
-Clone the repository and navigate to the project directory:  
-```sh
-git clone https://github.com/Hxrshxl/ai-career-compass.git
-cd ai-career-compass
-```
-
-2️⃣ Install Dependencies
+You need Node 20+, a PostgreSQL database, a Clerk app and an Anthropic API key.
 
 ```sh
+git clone https://github.com/Hxrshxl/Ai-Career-Compass.git
+cd Ai-Career-Compass
 npm install
-
-```
-
-
-3️⃣ Set Up Environment Variables
-Create a .env file and add the required API keys and configurations.
-
-
-4️⃣ Run the Development Server
-```sh
+cp .env.example .env    # then fill in the values
+npx prisma migrate deploy
 npm run dev
 ```
 
+Open http://localhost:3000.
+
+To run the weekly insights job locally, start the Inngest dev server in a second terminal:
+
+```sh
+npx inngest-cli@latest dev
+```
+
+## Environment variables
+
+See `.env.example` for the full list:
+
+- `DATABASE_URL`: the Postgres connection string
+- `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`: from the Clerk dashboard
+- `ANTHROPIC_API_KEY`: from the Claude Console
+- `ANTHROPIC_MODEL` (optional): overrides the default model
+- `INNGEST_EVENT_KEY`, `INNGEST_SIGNING_KEY`: only needed in production
+
+## Project layout
+
+```
+actions/        server actions (dashboard, resume, cover letter, interview, user)
+app/            routes: landing, onboarding, dashboard, resume, ai-cover-letter, interview
+components/     shared UI and shadcn components
+lib/ai.js       the Claude client and helpers
+lib/inngest/    the weekly insights job
+prisma/         schema and migrations
+```
