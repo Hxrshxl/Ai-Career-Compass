@@ -1,36 +1,20 @@
-import React from "react";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import {
-  ArrowRight,
-  Trophy,
-  Target,
-  Sparkles,
-  CheckCircle2,
-} from "lucide-react";
-import HeroSection from "@/components/hero";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import Image from "next/image";
-import { features } from "@/data/features";
-import { faqs } from "@/data/faqs";
-import { howItWorks } from "@/data/howItWorks";
+import Hero from "@/components/landing/hero";
+import ToolShowcase from "@/components/landing/tool-showcase";
+import HowItWorks from "@/components/landing/how-it-works";
+import Status from "@/components/landing/status";
+import Faq from "@/components/landing/faq";
+import FinalCta from "@/components/landing/final-cta";
+import { display } from "@/components/landing/fonts";
 
 export default function LandingPage() {
   return (
-    <>
-
-      {/* Hero Section */}
-      <HeroSection />
-
-
-
-
-    </>
+    <div className={`${display.variable} bg-compass-night text-white`}>
+      <Hero />
+      <ToolShowcase />
+      <HowItWorks />
+      <Status />
+      <Faq />
+      <FinalCta />
+    </div>
   );
 }

@@ -13,7 +13,21 @@ module.exports = {
   darkMode: "class",
   theme: {
     extend: {
+      fontFamily: {
+        display: ["var(--font-display)", "ui-sans-serif", "system-ui"],
+      },
       colors: {
+        // Landing page palette: night sky, compass gold and a teal heading line
+        compass: {
+          night: "#070b14",
+          panel: "#0d1322",
+          raised: "#121a2d",
+          line: "#1d2640",
+          mute: "#8c96ad",
+          gold: "#f5b942",
+          teal: "#2dd4bf",
+          rose: "#fb7185",
+        },
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         card: {
